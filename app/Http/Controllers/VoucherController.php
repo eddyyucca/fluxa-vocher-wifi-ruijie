@@ -57,7 +57,7 @@ class VoucherController extends Controller
     public function import(Request $request): RedirectResponse
     {
         $request->validate([
-            'voucher_file' => ['required', 'file', 'mimes:xlsx,csv,txt'],
+            'voucher_file' => ['required', 'file'],
         ]);
 
         $file = $request->file('voucher_file');

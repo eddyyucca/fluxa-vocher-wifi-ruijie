@@ -2,12 +2,14 @@
 
 @section('title', 'Voucher Ready')
 @section('page_title', 'Pilih Voucher Ready')
+@section('page_subtitle', 'Ambil voucher yang masih tersedia lalu berikan ke user langsung dari halaman ini.')
 
 @section('content')
 <div class="card card-success card-outline">
     <div class="card-body">
-        <form class="row mb-3">
-            <div class="col-md-4">
+        <form class="form-inline-grid mb-3">
+            <div class="grid-col-4">
+                <label class="text-sm mb-1">Filter Paket Ready</label>
                 <select name="plan_key" class="form-control" onchange="this.form.submit()">
                     <option value="">Semua Paket Ready</option>
                     @foreach($plans as $key => $plan)
@@ -15,10 +17,13 @@
                     @endforeach
                 </select>
             </div>
+            <div class="grid-col-2 filter-submit-col">
+                <button class="btn btn-success btn-block" type="submit"><i class="fas fa-filter mr-1"></i> Filter</button>
+            </div>
         </form>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-sm">
+            <table class="table table-bordered table-striped table-sm mobile-card-table">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -32,20 +37,23 @@
                 <tbody>
                 @forelse($vouchers as $voucher)
                     <tr>
-                        <td>{{ $loop->iteration + ($vouchers->currentPage() - 1) * $vouchers->perPage() }}</td>
-                        <td class="voucher-code">{{ $voucher->code }}</td>
-                        <td>{{ $voucher->plan_name ?: ($voucher->user_group ?: '-') }}</td>
-                        <td>Rp {{ number_format($voucher->price, 0, ',', '.') }}</td>
-                        <td>{{ optional($voucher->expired_at)->format('d M Y H:i') ?: '-' }}</td>
-                        <td>
-                            <form action="{{ route('vouchers.sell', $voucher) }}" method="POST">
+                        <td data-label="No">{{ $loop->iteration + ($vouchers->currentPage() - 1) * $vouchers->perPage() }}</td>
+                        <td data-label="Kode">
+                            <div class="voucher-code-row">
+                                <span class="voucher-code">{{ $voucher->code }}</span>
+                                <button type="button" class="btn btn-xs btn-outline-primary copy-code-btn" onclick="copyVoucherCode('{{ $voucher->code }}', this)">
+                                    <i class="far fa-copy mr-1"></i>Salin
+                                </button>
+                            </div>
+                        </td>
+                        <td data-label="Paket">{{ $voucher->plan_name ?: ($voucher->user_group ?: '-') }}</td>
+                        <td data-label="Harga">Rp {{ number_format($voucher->price, 0, ',', '.') }}</td>
+                        <td data-label="Expired">{{ optional($voucher->expired_at)->format('d M Y H:i') ?: '-' }}</td>
+                        <td data-label="Berikan ke User">
+                            <form action="{{ route('vouchers.sell', $voucher) }}" method="POST" class="table-action-stack">
                                 @csrf
-                                <div class="input-group input-group-sm mb-1">
-                                    <input type="text" class="form-control" name="customer_name" placeholder="Nama user">
-                                </div>
-                                <div class="input-group input-group-sm mb-1">
-                                    <input type="text" class="form-control" name="customer_phone" placeholder="No HP user">
-                                </div>
+                                <input type="text" class="form-control form-control-sm" name="customer_name" placeholder="Nama user">
+                                <input type="text" class="form-control form-control-sm" name="customer_phone" placeholder="No HP user">
                                 <button class="btn btn-primary btn-sm btn-block">Pilih & Berikan</button>
                             </form>
                         </td>

@@ -14,6 +14,7 @@ Route::middleware('web')->group(function () {
 
     Route::middleware('voucher.auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/about', fn () => view('about'))->name('about');
         Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
         Route::get('/vouchers/import', [VoucherController::class, 'importForm'])->name('vouchers.import.form');
         Route::post('/vouchers/import', [VoucherController::class, 'import'])->name('vouchers.import');
